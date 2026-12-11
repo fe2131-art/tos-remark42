@@ -1,0 +1,221 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Remark42 self-hosted
+    # comment engine, packaged
+    # unmodified from the
+    # official umputun/remark42
+    # Docker Hub image,
+    # version-pinned to the
+    # v1.19.0 tag for amd64
+    # and arm64 (verified from
+    # the Docker Hub API), not
+    # latest. Remark42 is MIT
+    # licensed (see
+    # upstream-LICENSE.txt) and
+    # the Remark42 name is a
+    # trademark of its owner
+    # (see the .lang, disclosed
+    # in all 26 languages). One
+    # container, one published
+    # port, no external
+    # database: comments are in
+    # the embedded BoltDB in
+    # the TOS data folder.
+    image: umputun/remark42:v1.19.0
+    container_name: __APP_ID__
+    restart: unless-stopped
+    # The TOS data folder is
+    # mounted at /srv/var, the
+    # upstream data volume:
+    # BoltDB comments, avatars,
+    # pictures, backups and the
+    # generated secret.txt and
+    # admin-passwd.txt (mode
+    # 600) live there. Privacy:
+    # comments, commenter
+    # names, email addresses
+    # and IP hashes are stored
+    # there; anyone who can
+    # read this folder can read
+    # them and the secrets, so
+    # keep it private. Deleting
+    # the app data folder
+    # deletes all comments and
+    # secrets (disclosed in all
+    # 26 languages). An empty
+    # folder is safe: first
+    # start generates the
+    # secrets (verified live).
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/srv/var
+    # Comment widget, API and
+    # admin web UI only (8080
+    # inside the container) at
+    # <NAS>:18492. Anonymous
+    # commenting is enabled
+    # (AUTH_ANON below), so
+    # anyone who can reach the
+    # port can comment without
+    # an account; traffic is
+    # plain unencrypted HTTP.
+    # Trusted LAN only as
+    # packaged; for a public
+    # website set REMARK_URL to
+    # the public HTTPS address
+    # and put it behind a TLS
+    # reverse proxy (see the
+    # .lang, disclosed in all
+    # 26 languages). This is
+    # the only published port.
+    ports:
+      - "18492:8080"
+    # REMARK_URL is required by
+    # upstream and the NAS
+    # address is unknown at
+    # packaging time, so it is
+    # the localhost placeholder
+    # http://localhost:18492;
+    # an administrator serving
+    # a real website must
+    # change it to the public
+    # URL (OAuth callbacks,
+    # avatar and image links
+    # are built from it). SITE
+    # is the site_id "remark"
+    # the embedded widget must
+    # use. No OAuth provider,
+    # email auth, SMTP or
+    # notification channel is
+    # configured here. SECRET
+    # and ADMIN_PASSWD are not
+    # set here either: the
+    # wrapper below generates
+    # them randomly on first
+    # start. TRUSTED_PROXY
+    # ignores forwarded client
+    # IP headers from direct
+    # clients, as upstream
+    # recommends for a directly
+    # exposed server.
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - TIME_ZONE=${TZ:-Asia/Shanghai}
+      - no_proxy=127.0.0.1,localhost
+      - REMARK_URL=http://localhost:18492
+      - SITE=remark
+      - AUTH_ANON=true
+      - TRUSTED_PROXY=127.0.0.1/32
+    # user: "0:0" is DELIBERATE
+    # for the start only: the
+    # upstream /init.sh runs as
+    # root, fixes ownership of
+    # /srv/var for the app user
+    # (uid 1001) and drops
+    # privileges before execing
+    # the server, so Remark42
+    # itself does not run as
+    # root. A TOS data folder
+    # created root-owned needs
+    # that chown step. No
+    # privileged mode, host
+    # networking or device
+    # access is needed (8080 is
+    # above the privileged port
+    # range). This root-start
+    # reason is disclosed in
+    # the .lang in all 26
+    # languages and in the
+    # submission Remarks.
+    user: "0:0"
+    # No credential is packaged
+    # and Remark42 has no
+    # default account or
+    # password. It requires a
+    # SECRET (JWT signing key)
+    # and ADMIN_PASSWD enables
+    # the "admin" basic-auth
+    # administrator, so this
+    # wrapper generates a
+    # random value for each on
+    # first start, saves it in
+    # the TOS data folder (mode
+    # 600, secret.txt and
+    # admin-passwd.txt) and
+    # passes it via the
+    # documented SECRET and
+    # ADMIN_PASSWD environment
+    # variables; later starts
+    # reuse those files. Read
+    # admin-passwd.txt and sign
+    # in as "admin" for
+    # moderation; keep
+    # secret.txt private and do
+    # not change it (changing
+    # it signs everyone out).
+    # Then it execs the
+    # upstream /init.sh with
+    # the upstream command, so
+    # ownership fixing and the
+    # privilege drop to the app
+    # user happen exactly as
+    # upstream. Third-party
+    # connection disclosure:
+    # nothing is configured
+    # here, so Remark42 sends
+    # nothing out; only if an
+    # administrator configures
+    # them does it connect to
+    # OAuth providers (Google,
+    # GitHub, Facebook,
+    # Microsoft, Apple, X,
+    # Patreon, Discord,
+    # Telegram, Yandex or a
+    # custom provider, incl.
+    # fetching avatar images),
+    # an SMTP mail server, or
+    # Telegram, Slack or
+    # webhook notification
+    # endpoints. No analytics
+    # or telemetry. This is
+    # disclosed in the .lang in
+    # all 26 languages.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /srv/var
+        for f in secret admin-passwd; do
+          if [ ! -s /srv/var/$f.txt ]; then
+            head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /srv/var/$f.txt
+            chmod 600 /srv/var/$f.txt
+          fi
+        done
+        SECRET=$(cat /srv/var/secret.txt)
+        ADMIN_PASSWD=$(cat /srv/var/admin-passwd.txt)
+        export SECRET ADMIN_PASSWD
+        exec /init.sh /srv/remark42 server
+    # Healthcheck: HTTP probe
+    # of the /ping endpoint
+    # with wget (present in
+    # the image). Proxy
+    # variables are unset first
+    # so the probe always goes
+    # directly to loopback.
+    # Verified live: exit 0
+    # against the running
+    # server, exit 1 against a
+    # wrong port.
+    healthcheck:
+      test: ["CMD-SHELL", "unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; wget -q -O /dev/null http://127.0.0.1:8080/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+x-app-meta:
+  web:
+    port: 18492
+    protocol: http
