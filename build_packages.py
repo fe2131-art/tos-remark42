@@ -3,17 +3,18 @@
 import gzip, hashlib, io, json, re, tarfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-KEY = 'remark42'; APP_ID = 'remark42-fe2131art'; VERSION = '1.19.0'
+KEY = 'remark42'; APP_ID = 'remark42-fe2131art'; VERSION = '1.19.0-1'
 HOST_PORT = 18492; PUBLISHER = 'fe2131-art'
 HELP_URL = 'https://github.com/umputun/remark42'; OFFICIAL_URL = 'https://github.com/umputun/remark42'
+CATEGORY = 'Utilities'
 PLATFORMS = ("x86_64", "aarch64")
-DISCLOSURE = ' Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party connection disclosure: no OAuth provider, email auth, SMTP or notification channel is configured in this package, so Remark42 sends nothing out. Only if an administrator configures them does it connect to OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex or a custom provider, including fetching avatar images), an SMTP mail server, or Telegram, Slack or webhook notification endpoints. No analytics or telemetry. Anonymous commenting is enabled and REMARK_URL is a localhost placeholder; plain HTTP, trusted LAN only as packaged. Root-start exemption: the container starts as root only so the upstream /init.sh can chown the data folder to the app user (uid 1001) and drop privileges via su-exec before running the Remark42 server, which does not run as root'
+DISCLOSURE = " Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-remark42#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-remark42 (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: nothing is configured, so the server sends nothing out; no telemetry or update check. If configured, it contacts OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex, custom; incl. avatars), SMTP, or Telegram/Slack/webhook endpoints. Email sign-in also queries Gravatar (MD5 of the address). Embedded pictures from other sites load directly in readers' browsers by default, exposing their IP to that host."
 def config_ini(platform):
     cfg = {"id": APP_ID, "icon": f"/images/icons/{APP_ID}.svg",
         "publisher": PUBLISHER, "path": "http://${ip}:%d" % HOST_PORT,
         "exec": True, "open_path": True, "resize": True, "maxmin": True,
         "width": 0, "height": 0, "help": HELP_URL, "version": VERSION,
-        "beta": False, "low_version": "TOS7.0", "category": ['Utilities'],
+        "beta": False, "low_version": "TOS7.0", "category": [CATEGORY],
         "depend": ["DockerEngine"], "relation": ["docker", "DockerEngine"],
         "platform": platform, "official": OFFICIAL_URL,
         "application_type": "docker", "system_id": "", "package": "",
@@ -50,17 +51,19 @@ def write_tar(tar_path, files):
             with tarfile.open(fileobj=gz, mode="w") as tar:
                 for name in sorted(files):
                     data = files[name]
-                    if isinstance(data, str): data = data.encode("utf-8")
-                    info = tarfile.TarInfo(name); info.size = len(data)
-                    info.mtime = 0; info.uid = info.gid = 0
+                    if isinstance(data, str):
+                        data = data.encode("utf-8")
+                    info = tarfile.TarInfo(name)
+                    info.size = len(data); info.mtime = 0
+                    info.uid = info.gid = 0
                     info.uname = info.gname = ""; info.mode = 0o644
                     tar.addfile(info, io.BytesIO(data))
 def main():
     for platform in PLATFORMS:
         out = ROOT / "dist" / platform
         out.mkdir(parents=True, exist_ok=True)
-        tar_path = out / f"{APP_ID}.tar.gz"
+        tar_path = out / f"{KEY}_{platform}.tar.gz"
         write_tar(tar_path, render_files(platform))
-        print(platform, hashlib.sha256(tar_path.read_bytes()).hexdigest())
+        print(tar_path, hashlib.sha256(tar_path.read_bytes()).hexdigest())
 if __name__ == "__main__":
     main()
