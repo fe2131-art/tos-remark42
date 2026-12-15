@@ -107,28 +107,14 @@ services:
       - SITE=remark
       - AUTH_ANON=true
       - TRUSTED_PROXY=127.0.0.1/32
-    # user: "0:0" is DELIBERATE
-    # for the start only: the
-    # upstream /init.sh runs as
-    # root, fixes ownership of
-    # /srv/var for the app user
-    # (uid 1001) and drops
-    # privileges before execing
-    # the server, so Remark42
-    # itself does not run as
-    # root. A TOS data folder
-    # created root-owned needs
-    # that chown step. No
-    # privileged mode, host
-    # networking or device
-    # access is needed (8080 is
-    # above the privileged port
-    # range). This root-start
-    # reason is disclosed in
-    # the .lang in all 26
-    # languages and in the
-    # submission Remarks.
-    user: "0:0"
+    # V1 remediation 2026-12-15 (campaign batch B4): runs as
+    # uid 1001, the app user the upstream /init.sh already
+    # dropped to before execing the server. The TOS installer
+    # chowns the app data folder (/srv/var) to this UID.
+    # /init.sh's own ownership fix is now a no-op for this
+    # UID; if it aborts on it, that must be caught at launch
+    # verification.
+    user: "1001:1001"
     # No credential is packaged
     # and Remark42 has no
     # default account or
