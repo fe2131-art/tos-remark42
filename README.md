@@ -1,9 +1,10 @@
 # remark42 for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for remark42 1.19.0,
+A TOS 7 Docker application package for remark42 1.19.0-1,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/umputun/remark42
 Help / documentation: https://github.com/umputun/remark42
+Source repository: https://github.com/fe2131-art/tos-remark42
 Publisher: fe2131-art
 
 ## Package contents
@@ -18,7 +19,7 @@ licence text (`upstream-LICENSE.txt`).
 
 ## Privacy policy
 
-Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data, and no data is shared with third parties except as stated in the third-party API disclosure below. Data is retained until the user deletes it in the application or uninstalls with data deletion; users can access, correct and delete their data through the application and the NAS file manager, which is also the deletion channel. Security measures: keep the NAS and this application updated and use it on a trusted network as described above. Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text is in the public source repository (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party connection disclosure: no OAuth provider, email auth, SMTP or notification channel is configured in this package, so Remark42 sends nothing out. Only if an administrator configures them does it connect to OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex or a custom provider, including fetching avatar images), an SMTP mail server, or Telegram, Slack or webhook notification endpoints. No analytics or telemetry. Anonymous commenting is enabled and REMARK_URL is a localhost placeholder; plain HTTP, trusted LAN only as packaged. Root-start exemption: the container starts as root only so the upstream /init.sh can chown the data folder to the app user (uid 1001) and drop privileges via su-exec before running the Remark42 server, which does not run as root
+Privacy policy: this package stores all application data only in its TOS data folder on this NAS. The packager collects no personal data. Retention period: data is retained only until the user deletes it in the application or uninstalls with data deletion; nothing is retained by the packager. User rights: users can access, correct and delete all of their data at any time through the application and the NAS file manager. Deletion channel: delete the data in the application, remove the app data folder in the NAS file manager, or uninstall with data deletion. Third-party sharing: no data is shared with third parties except as stated in the third-party API disclosure below, and the data actually sent at runtime is limited to what that disclosure states. Security measures: keep the NAS and this application updated, protect the NAS account with a strong password, and use the application on a trusted network as described above. Privacy policy URL: https://github.com/fe2131-art/tos-remark42#privacy-policy Licence: packaged unmodified from the official upstream Docker image under the MIT licence; the full licence text and attribution are in the public source repository https://github.com/fe2131-art/tos-remark42 (upstream-LICENSE.txt) and all trademarks belong to their owners. Third-party API disclosure: nothing is configured, so the server sends nothing out; no telemetry or update check. If configured, it contacts OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex, custom; incl. avatars), SMTP, or Telegram/Slack/webhook endpoints. Email sign-in also queries Gravatar (MD5 of the address). Embedded pictures from other sites load directly in readers' browsers by default, exposing their IP to that host.
 
 ## Licence
 
@@ -29,4 +30,4 @@ trademarks belong to their owners.
 
 ## Third-party API disclosure
 
-Third-party connection disclosure: no OAuth provider, email auth, SMTP or notification channel is configured in this package, so Remark42 sends nothing out. Only if an administrator configures them does it connect to OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex or a custom provider, including fetching avatar images), an SMTP mail server, or Telegram, Slack or webhook notification endpoints. No analytics or telemetry. Anonymous commenting is enabled and REMARK_URL is a localhost placeholder; plain HTTP, trusted LAN only as packaged.
+Third-party API disclosure: nothing is configured, so the server sends nothing out; no telemetry or update check. If configured, it contacts OAuth providers (Google, GitHub, Facebook, Microsoft, Apple, X, Patreon, Discord, Telegram, Yandex, custom; incl. avatars), SMTP, or Telegram/Slack/webhook endpoints. Email sign-in also queries Gravatar (MD5 of the address). Embedded pictures from other sites load directly in readers' browsers by default, exposing their IP to that host.
